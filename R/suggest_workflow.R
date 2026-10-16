@@ -195,7 +195,7 @@ matching_terms_message <- function(matched_values,
   cli_par()
   if(isTRUE(all_cols_match)) {
     # celebrate
-    cat_line(paste0("\n", add_emoji(), " ", col_green("All column names matched DwC terms!"), "\n"))
+    cli_text(paste0("\f", add_emoji(), " ", col_green("All column names matched DwC terms!"), "\f"))
   }
 }
 
@@ -215,7 +215,7 @@ minreq_terms_message <- function(req_terms_results) {
   req_terms_table
   if(isTRUE(all_req_terms_found)) {
     # celebrate
-    cat_line(paste0("\f", add_emoji(), " ", col_green("All minimum column requirements met!"), "\f"))
+    cli_text(paste0("\f", add_emoji(), " ", col_green("All minimum column requirements met!"), "\f"))
   }
 }
 
