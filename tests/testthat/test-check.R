@@ -166,14 +166,35 @@ test_that("check_is_date_time() works", {
 test_that("check_is_time() works", {
   df_time <- tibble::tibble(variable = lubridate::hms(c("22:10:22", "08:10:00")))
   df_time2 <- tibble::tibble(variable = lubridate::hm(c("22:10", "08:10")))
+  df_time_period_hm <- tibble::tibble(variable = c("10H 23M", "11H 25M"))
+  df_time_period_hms <- tibble::tibble(
+    variable = c("10H 23M 0S", "11H 25M 32S", "5M 10S", "0S", "10H 23M 45.5S")
+  )
   suppressWarnings(
     df_time_wrong <- tibble::tibble(variable = c("222:10:22333", "08:10:00"))
     )
+  df_time_period_wrong <- tibble::tibble(variable = c("25H 23M", "10H 99M"))
+  df_time_period_date <- tibble::tibble(variable = c("1y 2m 3d 10H 23M 0S"))
+  df_time_period_neg <- tibble::tibble(variable = c("-10H 23M"))
 
   expect_no_error(check_is_time(df_time))
   expect_no_error(check_is_time(df_time2))
+  expect_no_warning(check_is_time(df_time_period_hm))
+  expect_no_warning(check_is_time(df_time_period_hms))
   expect_warning(
     check_is_time(df_time_wrong),
+    "Invalid time format in variable"
+    )
+  expect_warning(
+    check_is_time(df_time_period_wrong),
+    "Invalid time format in variable"
+    )
+  expect_warning(
+    check_is_time(df_time_period_date),
+    "Invalid time format in variable"
+    )
+  expect_warning(
+    check_is_time(df_time_period_neg),
     "Invalid time format in variable"
     )
 })

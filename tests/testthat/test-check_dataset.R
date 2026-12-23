@@ -26,6 +26,18 @@ test_that("check_dataset() doesn't error for common use cases", {
     no_error_check()
 })
 
+test_that("check_dataset() passes for lubridate character eventTime", {
+  df <- tibble::tibble(
+    eventTime = c("10H 23M", "11H 25M")
+  )
+  out <- cli::ansi_strip(
+    capture.output(
+      suppressMessages(check_dataset(df))
+    )
+  )
+  expect_true(any(grepl("Errors: 0 \\| Pass: 1", out)))
+})
+
 # NOTE: This snapshot solution to testing works, but it prints some messages to
 #       the console.
 #       There is another solution implemented by {cli} which is used at the

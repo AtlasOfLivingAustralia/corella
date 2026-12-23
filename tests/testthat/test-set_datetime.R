@@ -116,14 +116,20 @@ test_that("set_datetime checks time format", {
                     col2 = 1:2)
   correct_chr <- tibble(eventTime = c("10:23", "11:25"),
                        col2 = 1:2)
+  correct_period_chr <- tibble(eventTime = c("10H 23M", "11H 25M"),
+                              col2 = 1:2)
   chr_not_a_time <- tibble(eventTime = "borp",
                        col2 = 1:2)
+  period_not_a_time <- tibble(eventTime = c("25H 23M", "10H 99M"),
+                              col2 = 1:2)
   date_and_time <- tibble(eventTime = lubridate::dmy_hms(c("14-01-2023 01:01:01", "15-01-2023 01:01:02")),
                        col2 = 1:2)
 
   result1 <- correct_date |>
     quiet_set_datetime()
   result2 <- correct_chr |>
+    quiet_set_datetime()
+  result3 <- correct_period_chr |>
     quiet_set_datetime()
 
   expect_s3_class(result1$result, c("tbl_df", "tbl", "data.frame"))
@@ -134,9 +140,19 @@ test_that("set_datetime checks time format", {
   expect_equal(colnames(result2$result), c("eventTime", "col2"))
   expect_type(result2$result$eventTime, "character")
 
+  expect_s3_class(result3$result, c("tbl_df", "tbl", "data.frame"))
+  expect_equal(colnames(result3$result), c("eventTime", "col2"))
+  expect_type(result3$result$eventTime, "character")
+
   expect_error(
     suppressMessages(
       chr_not_a_time |> set_datetime(eventTime = eventTime)
+    ),
+    "Invalid time format"
+  )
+  expect_error(
+    suppressMessages(
+      period_not_a_time |> set_datetime(eventTime = eventTime)
     ),
     "Invalid time format"
   )
