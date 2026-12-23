@@ -366,16 +366,21 @@ check_is_time <- function(.df,
         if (!any(is.na(as.POSIXct(x, format = "%H:%M")))) {
           .df[1] <- hms::parse_hm(x)
         } else {
-          bullets <- c(
-            "Invalid time format in {.field {field_name}}.",
-            i = "{.field {field_name}} accepts hours:minutes:seconds or hours:minutes."
-          ) |>
-            cli::cli_bullets() |>
-            cli::cli_fmt()
+          parsed_period <- parse_period_time(x)
+          if (!is.null(parsed_period)) {
+            .df[1] <- parsed_period
+          } else {
+            bullets <- c(
+              "Invalid time format in {.field {field_name}}.",
+              i = "{.field {field_name}} accepts hours:minutes:seconds, hours:minutes, or {.pkg lubridate} period strings."
+            ) |>
+              cli::cli_bullets() |>
+              cli::cli_fmt()
 
-          switch_check(level,
-                       bullets,
-                       call = call)
+            switch_check(level,
+                         bullets,
+                         call = call)
+          }
         }
       }
     } else {
@@ -393,6 +398,33 @@ check_is_time <- function(.df,
   }
   # NOTE: This class isn't retained in final df for some reason
   .df
+}
+
+#' Parse lubridate period time strings into hms
+#' @noRd
+#' @keywords Internal
+parse_period_time <- function(x) {
+  period_pattern <- paste0(
+    "^([0-9]+H)(\\s+[0-9]+M)?(\\s+[0-9]+(\\.[0-9]+)?S)?$|",
+    "^([0-9]+M)(\\s+[0-9]+(\\.[0-9]+)?S)?$|",
+    "^[0-9]+(\\.[0-9]+)?S$"
+  )
+  if (!all(!is.na(x) & grepl(period_pattern, x))) {
+    return(NULL)
+  }
+  parsed <- lubridate::as.period(x)
+  if (any(is.na(parsed))) {
+    return(NULL)
+  }
+  hours <- lubridate::hour(parsed)
+  minutes <- lubridate::minute(parsed)
+  seconds <- lubridate::second(parsed)
+  if (!all(hours >= 0 & hours <= 23 &
+           minutes >= 0 & minutes <= 59 &
+           seconds >= 0 & seconds < 60)) {
+    return(NULL)
+  }
+  hms::hms(seconds = seconds, minutes = minutes, hours = hours)
 }
 
 #' check whether all column args are missing in a function call
